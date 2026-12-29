@@ -26,7 +26,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # ==================== CONFIGURATION ====================
-BOT_TOKEN = "8725193238:AAGGVOAWKx07AhEewgfkcIbUPo3UpupR9yQ"
+BOT_TOKEN = "9060185268:AAEgK2bfnb1pVtutr5fFeoLfGc9llDg9Lh4"
 BANNER_URL = "https://ibb.co/1fPj404q"
 
 COOKIES_DIR = "vault"
